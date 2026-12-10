@@ -18,15 +18,18 @@ public class AuthController {
     public record Login(String email, String contrasena) {}
 
     // Lo que se envía a la app
-    public record Usuario(int id, String alias, String vista) {}
+    public record Usuario(int id, String alias, String vista, String token) {}
 
     private record UsuarioDb(int id, String alias, String vista, String contrasenaHash) {}
 
     private final JdbcClient jdbc;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public AuthController(JdbcClient jdbc) {
+    private final SesionService sesiones;
+
+    public AuthController(JdbcClient jdbc, SesionService sesiones) {
         this.jdbc = jdbc;
+        this.sesiones = sesiones;
     }
 
     @PostMapping("/registro")
@@ -81,7 +84,20 @@ public class AuthController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                         "Email o contraseña incorrectos"));
 
-        return new Usuario(u.id(), u.alias(), u.vista());
+        return new Usuario(u.id(), u.alias(), u.vista(), sesiones.crear(u.id()));
+    }
+
+    @GetMapping("/yo")
+    public SesionService.Sesion yo(
+            @RequestHeader(value = "Authorization", required = false) String cabecera) {
+        return sesiones.exigirSesion(cabecera);
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(
+            @RequestHeader(value = "Authorization", required = false) String cabecera) {
+        sesiones.cerrar(cabecera);
     }
 
     private void obligatorio(String valor, String campo, int maximo) {
