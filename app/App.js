@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import PantallaAcceso from './PantallaAcceso';
 import PantallaCalendario from './PantallaCalendario';
+import PantallaCatalogo from './PantallaCatalogo';
+import PantallaConfiguracion from './PantallaConfiguracion';
 import { api } from './Api';
 
 const Tab = createBottomTabNavigator();
@@ -16,7 +18,7 @@ export default function App() {
         try {
             await api('/auth/logout', { metodo: 'POST', token: usuario.token });
         } catch {
-            // Aunque falle el servidor, se cierra la sesión en el móvil
+
         }
         setUsuario(null);
     }
@@ -29,20 +31,15 @@ export default function App() {
                 <Tab.Screen name="Calendario" options={{ tabBarIcon: icono('📅') }}>
                     {() => <PantallaCalendario usuario={usuario} />}
                 </Tab.Screen>
-                <Tab.Screen name="Cuenta" options={{ tabBarIcon: icono('👤') }}>
+                <Tab.Screen name="Catálogo" options={{ tabBarIcon: icono('🃏') }}>
+                    {() => <PantallaCatalogo usuario={usuario} />}
+                </Tab.Screen>
+                <Tab.Screen name="Configuración" options={{ tabBarIcon: icono('⚙️') }}>
                     {() => (
-                        <View style={estilos.cuenta}>
-                            <Text style={estilos.alias}>{usuario.alias}</Text>
-                            <Button title="Cerrar sesión" color="#000" onPress={salir} />
-                        </View>
+                        <PantallaConfiguracion usuario={usuario} setUsuario={setUsuario} salir={salir} />
                     )}
                 </Tab.Screen>
             </Tab.Navigator>
         </NavigationContainer>
     );
 }
-
-const estilos = StyleSheet.create({
-    cuenta: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 },
-    alias: { fontSize: 28, fontWeight: '700' },
-});
